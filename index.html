@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solicitação de Contrato Imobiliário - Versão Completa</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+   <link rel="stylesheet" href="style.css">
+  
+  <style>
+    .step-hidden { display: none; }
+    pre.summary { white-space: pre-wrap; word-wrap: break-word; }
+    .card { border: 1px solid #e5e7eb; border-radius: 0.75rem; padding: 1rem; background: #fff; }
+    #formStatus { display: none; padding: 1rem; margin-top: 1rem; border-radius: 0.5rem; text-align: center; font-weight: 500; }
+  </style>
+</head>
+<body>
+  <div class="max-w-5xl mx-auto p-6">
+    <header class="mb-6">
+      <h1 class="text-2xl font-bold">Solicitação de Contrato Imobiliário</h1>
+      <p class="pof">
+        Preencha o formulário abaixo. Ao enviar, os dados e anexos serão salvos e encaminhados por e-mail.
+      </p>
+    </header>
+
+    <form id="contractForm" class="bg-white rounded-xl shadow p-6 space-y-8">
+      
+      <section class="card">
+        <h2 class="text-lg font-semibold">1) Identificação do Solicitante</h2>
+        <div class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <input type="text" id="solicitante_nome" class="w-full border rounded-lg p-2" placeholder="Seu Nome" required>
+          <input type="email" id="replyTo" class="w-full border rounded-lg p-2" placeholder="Seu E-mail" required>
+          <input type="text" id="imobiliaria" class="w-full border rounded-lg p-2" placeholder="Imobiliária" required>
+          <input type="tel" id="solicitante_telefone" class="w-full border rounded-lg p-2" placeholder="Seu Telefone" required>
+        </div>
+      </section>
+      
+      <section class="card">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-semibold">2) Vendedores</h2>
+          <label class="text-sm flex items-center gap-2">Quantidade
+            <select id="vendCount" class="border rounded-lg p-2">
+              <option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
+            </select>
+          </label>
+        </div>
+        <div id="vendorsContainer" class="mt-3 space-y-4"></div>
+      </section>
+
+      <section class="card">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-semibold">3) Compradores</h2>
+          <label class="text-sm flex items-center gap-2">Quantidade
+            <select id="compCount" class="border rounded-lg p-2">
+              <option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
+            </select>
+          </label>
+        </div>
+        <div id="buyersContainer" class="mt-3 space-y-4"></div>
+      </section>
+
+      <section class="card">
+        <h2 class="text-lg font-semibold">4) Documentos</h2>
+        <div class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <label class="text-sm">Doc. VENDEDOR(ES)<input type="file" id="anexo_vendedor" class="mt-1 block w-full" multiple required></label>
+          <label class="text-sm">Doc. COMPRADOR(ES)<input type="file" id="anexo_comprador" class="mt-1 block w-full" multiple required></label>
+          <label class="text-sm">Matricula do Imóvel - <strong>Atualizada a menos de 30 dias</strong><input type="file" id="anexo_matricula" class="mt-1 block w-full" multiple required></label>
+          <label class="text-sm">Outros Anexos<input type="file" id="anexo_outros" class="mt-1 block w-full" multiple></label>
+        </div>
+      </section>
+      
+      <section class="card">
+        <h2 class="text-lg font-semibold">5) Preço e Forma de Pagamento</h2>
+        <div class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <label class="text-sm">Preço total (R$)
+            <input id="preco_total" class="w-full border rounded-lg p-2" placeholder="850000,00" required>
+          </label>
+          <fieldset class="text-sm">
+            <legend class="font-medium">Modalidade</legend>
+            <div class="mt-2 space-y-2">
+              <label class="flex items-center gap-2"><input type="radio" name="modalidade" value="dinheiro" required> Somente dinheiro</label>
+              <label class="flex items-center gap-2"><input type="radio" name="modalidade" value="permuta"> Permuta/Dação</label>
+              <label class="flex items-center gap-2"><input type="radio" name="modalidade" value="financiamento"> Financiamento</label>
+            </div>
+          </fieldset>
+        </div>
+      </section>
+      
+      <section id="secDinheiro" class="card step-hidden"><textarea id="detalhes_dinheiro" class="w-full border rounded-lg p-2" rows="5" placeholder="Descreva os detalhes do pagamento em dinheiro..."></textarea></section>
+      <section id="secFinanciamento" class="card step-hidden"><textarea id="detalhes_financiamento" class="w-full border rounded-lg p-2" rows="5" placeholder="Descreva os detalhes do financiamento..."></textarea></section>
+      <section id="secPermuta" class="card step-hidden"><textarea id="detalhes_permuta" class="w-full border rounded-lg p-2" rows="5" placeholder="Descreva os detalhes da permuta..."></textarea></section>
+
+      <section class="card">
+        <h2 class="text-lg font-semibold">6) Demais Informações</h2>
+        <textarea id="observacoes_gerais" class="w-full border rounded-lg p-2" rows="5" placeholder="Comissão, posse, etc."></textarea>
+      </section>
+      
+      <section class="card">
+        <h2 class="text-lg font-semibold">Resumo (Opcional)</h2>
+        <pre id="resumo" class="summary mt-3 bg-slate-900 text-slate-100 p-4 rounded-lg text-xs"></pre>
+        <div class="mt-4 flex flex-wrap gap-2">
+          <button type="button" id="btnResumo" class="px-4 py-2 rounded-lg bg-slate-800 text-white">Gerar Resumo</button>
+          <button type="button" id="btnExemplo" class="px-4 py-2 rounded-lg bg-slate-200 text-xs">Preencher com Exemplo</button>
+        </div>
+      </section>
+
+      <div class="flex justify-end pt-4">
+        <button type="submit" id="btnSubmitEmail" class="w-full md:w-auto px-8 py-3 rounded-lg bg-blue-600 text-white font-bold text-lg">Enviar Formulário</button>
+      </div>
+    </form>
+
+    <div id="formStatus"></div>
+    <footer class="text-xs text-slate-500 mt-6 text-center">© <span id="yy"></span></footer>
+  </div>
+
+  <script>
+    document.getElementById('yy').textContent = new Date().getFullYear();
+
+    function renderPersons(containerId, count) {
+      const cont = document.getElementById(containerId); if (!cont) return;
+      const prefix = containerId.includes('vendors') ? 'Vendedor' : 'Comprador';
+      cont.innerHTML = '';
+      for(let i=0; i<count; i++){
+        const wrap = document.createElement('div');
+        wrap.className = 'p-4 rounded-lg border person-details space-y-2';
+        wrap.innerHTML = `<div class="text-sm font-semibold">${prefix} ${i+1}</div>
+          <input type="text" data-field="nome" placeholder="Nome completo" class="w-full border rounded-lg p-2 person-field" required>
+          <input type="text" data-field="cpf" placeholder="CPF" class="w-full border rounded-lg p-2 person-field" required>
+          <input type="text" data-field="estado_civil" placeholder="Estado Civil" class="w-full border rounded-lg p-2 person-field" required>
+          <input type="text" data-field="profissao" placeholder="Profissão" class="w-full border rounded-lg p-2 person-field" required>
+          <input type="text" data-field="endereco" placeholder="Endereço Completo" class="w-full border rounded-lg p-2 person-field md:col-span-2" required>
+          <input type="tel" data-field="telefone" placeholder="Telefone" class="w-full border rounded-lg p-2 person-field" required>
+          <input type="email" data-field="email" placeholder="E-mail" class="w-full border rounded-lg p-2 person-field" required>`;
+        cont.appendChild(wrap);
+      }
+    }
+    
+    function buildResumo(isHtml = false) {
+        const valueById = (id) => (document.getElementById(id) || {}).value || '';
+        const groupPersonFields = (containerId) => {
+            const container = document.getElementById(containerId); if (!container) return [];
+            const people = [];
+            container.querySelectorAll('.person-details').forEach(div => {
+                const person = {};
+                div.querySelectorAll('.person-field').forEach(input => { person[input.dataset.field] = input.value; });
+                people.push(person);
+            });
+            return people;
+        };
+
+        if (isHtml) {
+            const esc = (s)=> (s||'').replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+            function rows(obj){ return Object.entries(obj).filter(([_,v])=>v).map(([k,v])=>`<tr><th style="text-align:left;padding:6px 8px;background:#f8fafc;border:1px solid #e5e7eb;font-size:12px;width:30%;">${esc(k.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()))}</th><td style="padding:6px 8px;border:1px solid #e5e7eb;font-size:12px;">${esc(v)}</td></tr>`).join(''); }
+            
+            const solicitante = { 'Nome': valueById('solicitante_nome'), 'E-mail': valueById('replyTo'), 'Imobiliária': valueById('imobiliaria'), 'Telefone': valueById('solicitante_telefone') };
+            const vendedores = groupPersonFields('vendorsContainer');
+            const compradores = groupPersonFields('buyersContainer');
+            const mod = (document.querySelector('input[name="modalidade"]:checked')||{}).value || 'Não informado';
+            const pagamento = { 'Preço_Total_(R$)': valueById('preco_total'), 'Modalidade': mod, 'Detalhes': valueById(`detalhes_${mod}`) };
+            const outros = { 'Outras_Informações': valueById('observacoes_gerais') };
+
+            return `
+                <div style="font-family: Arial, sans-serif; color:#333; margin: 20px; max-width: 800px;">
+                  <h2 style="font-size:20px;margin:0 0 15px 0;">Resumo da Solicitação</h2>
+                  <h3 style="margin:20px 0 8px;font-size:16px;">1. Solicitante</h3><table style="border-collapse:collapse;width:100%;">${rows(solicitante)}</table>
+                  <h3 style="margin:20px 0 8px;font-size:16px;">2. Vendedores</h3>${vendedores.map((p,i)=>`<table style="border-collapse:collapse;width:100%;margin:0 0 10px 0;"><caption style="text-align:left;font-weight:bold;padding-bottom:5px;">Vendedor ${i+1}</caption>${rows(p)}</table>`).join('')}
+                  <h3 style="margin:20px 0 8px;font-size:16px;">3. Compradores</h3>${compradores.map((p,i)=>`<table style="border-collapse:collapse;width:100%;margin:0 0 10px 0;"><caption style="text-align:left;font-weight:bold;padding-bottom:5px;">Comprador ${i+1}</caption>${rows(p)}</table>`).join('')}
+                  <h3 style="margin:20px 0 8px;font-size:16px;">4. Detalhes da Negociação</h3><table style="border-collapse:collapse;width:100%;">${rows(pagamento)}</table>
+                  <h3 style="margin:20px 0 8px;font-size:16px;">5. Outras Informações</h3><table style="border-collapse:collapse;width:100%;">${rows(outros)}</table>
+                </div>`;
+        } else {
+            const linhas = [];
+            const push = (k, v) => { if (v && v.trim()) linhas.push(k + ': ' + v.trim()); };
+            push('VENDEDORES:');
+            groupPersonFields('vendorsContainer').forEach((p, i) => {
+                linhas.push(`- Vendedor ${i+1}: ${p.nome} (CPF: ${p.cpf}), ${p.estado_civil}, ${p.profissao}. End: ${p.endereco}. Contato: ${p.telefone} / ${p.email}`);
+            });
+            linhas.push('---');
+            push('COMPRADORES:');
+            groupPersonFields('buyersContainer').forEach((p, i) => {
+                linhas.push(`- Comprador ${i+1}: ${p.nome} (CPF: ${p.cpf}), ${p.estado_civil}, ${p.profissao}. End: ${p.endereco}. Contato: ${p.telefone} / ${p.email}`);
+            });
+            linhas.push('---');
+            push('PREÇO TOTAL (R$)', valueById('preco_total'));
+            const mod = (document.querySelector('input[name="modalidade"]:checked')||{}).value;
+            push('MODALIDADE', mod);
+            if (mod) push(`DETALHES (${mod.toUpperCase()})`, valueById(`detalhes_${mod}`));
+            linhas.push('---');
+            push('INFORMAÇÕES ADICIONAIS', valueById('observacoes_gerais'));
+            return linhas.join('\n');
+        }
+    }
+
+    function readFileAsBase64(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => {
+                const base64Data = reader.result.split(',')[1];
+                resolve({ fileName: file.name, mimeType: file.type, base64Data: base64Data });
+            };
+            reader.onerror = (error) => reject(error);
+            reader.readAsDataURL(file);
+        });
+    }
+    
+    function updateModalidadeUI() {
+      const mod = (document.querySelector('input[name="modalidade"]:checked')||{}).value;
+      document.getElementById('secDinheiro').classList.toggle('step-hidden', mod !== 'dinheiro');
+      document.getElementById('secFinanciamento').classList.toggle('step-hidden', mod !== 'financiamento');
+      document.getElementById('secPermuta').classList.toggle('step-hidden', mod !== 'permuta');
+    }
+
+    // --- Event Listeners ---
+    document.getElementById('btnResumo').addEventListener('click', () => {
+        document.getElementById('resumo').textContent = buildResumo(false); // Pede o resumo em texto
+    });
+    
+    document.getElementById('btnExemplo').addEventListener('click', () => {
+        document.getElementById('solicitante_nome').value = 'Lucas Bastos (Exemplo)';
+        document.getElementById('replyTo').value = 'lucas.exemplo@test.com';
+        document.getElementById('imobiliaria').value = 'Imobiliária Teste';
+        document.getElementById('solicitante_telefone').value = '(51) 98765-4321';
+        
+        document.getElementById('vendCount').value = 1; renderPersons('vendorsContainer', 1);
+        const vendDiv = document.querySelector('#vendorsContainer .person-details');
+        vendDiv.querySelector('[data-field="nome"]').value = 'José da Silva'; vendDiv.querySelector('[data-field="cpf"]').value = '111.111.111-11'; vendDiv.querySelector('[data-field="estado_civil"]').value = 'Casado'; vendDiv.querySelector('[data-field="profissao"]').value = 'Empresário'; vendDiv.querySelector('[data-field="endereco"]').value = 'Rua das Flores, 100, Centro'; vendDiv.querySelector('[data-field="telefone"]').value = '(51) 91111-2222'; vendDiv.querySelector('[data-field="email"]').value = 'jose.silva@test.com';
+        
+        document.getElementById('compCount').value = 1; renderPersons('buyersContainer', 1);
+        const compDiv = document.querySelector('#buyersContainer .person-details');
+        compDiv.querySelector('[data-field="nome"]').value = 'Maria Souza'; compDiv.querySelector('[data-field="cpf"]').value = '222.222.222-22'; compDiv.querySelector('[data-field="estado_civil"]').value = 'Solteira'; compDiv.querySelector('[data-field="profissao"]').value = 'Arquiteta'; compDiv.querySelector('[data-field="endereco"]').value = 'Av. Brasil, 2000, Apto 50'; compDiv.querySelector('[data-field="telefone"]').value = '(51) 93333-4444'; compDiv.querySelector('[data-field="email"]').value = 'maria.souza@test.com';
+
+        document.getElementById('preco_total').value = "750000,00";
+        document.querySelector('input[name="modalidade"][value="financiamento"]').checked = true;
+        updateModalidadeUI();
+        document.getElementById('detalhes_financiamento').value = 'Sinal de R$ 150.000,00 e o restante via financiamento.';
+        document.getElementById('observacoes_gerais').value = 'Comissão de 6% paga pelo vendedor.';
+    });
+
+    document.getElementById('vendCount').addEventListener('change', (e) => renderPersons('vendorsContainer', parseInt(e.target.value)));
+    document.getElementById('compCount').addEventListener('change', (e) => renderPersons('buyersContainer', parseInt(e.target.value)));
+    document.querySelectorAll('input[name="modalidade"]').forEach(r => r.addEventListener('change', updateModalidadeUI));
+
+    const form = document.getElementById('contractForm');
+    const statusDiv = document.getElementById('formStatus');
+    const submitButton = document.getElementById('btnSubmitEmail');
+
+    form.addEventListener('submit', async function(event) {
+        event.preventDefault();
+        submitButton.disabled = true;
+        submitButton.textContent = 'Enviando...';
+        statusDiv.style.display = 'block';
+        statusDiv.style.backgroundColor = '#e0f2fe';
+        statusDiv.textContent = 'Lendo e convertendo arquivos...';
+
+        try {
+            const filePromises = [];
+            document.querySelectorAll('input[type="file"]').forEach(input => {
+                for (const file of input.files) { filePromises.push(readFileAsBase64(file)); }
+            });
+            const uploadedFiles = await Promise.all(filePromises);
+            statusDiv.textContent = 'Enviando dados...';
+
+            // =========================================================================
+            // ALTERADO: O objeto 'payload' agora envia todos os dados importantes
+            // =========================================================================
+            const valueById = (id) => (document.getElementById(id) || {}).value || '';
+            const payload = {
+                files: uploadedFiles,
+                fields: {
+                    // Campos principais para fácil acesso (planilha, assunto do e-mail, etc.)
+                    solicitante_nome: valueById('solicitante_nome'),
+                    replyTo: valueById('replyTo'),
+                    imobiliaria: valueById('imobiliaria'),
+                    solicitante_telefone: valueById('solicitante_telefone'),
+                    preco_total: valueById('preco_total'),
+                    
+                    // Resumo em HTML (para o corpo do e-mail e PDF)
+                    resumo_html: buildResumo(true),
+                    
+                    // Resumo em TEXTO (para a planilha)
+                    'Resumo Completo': buildResumo(false)
+                }
+            };
+            // =========================================================================
+            
+            const webAppURL = 'https://script.google.com/macros/s/AKfycbwjuedsV_Wr-2brmx75IjRCvSwdb2yZcmOn_HYZGoAM8NQ--Kq_SWaBHPQEHCBaHaRG/exec';
+
+            const response = await fetch(webAppURL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain' },
+                body: JSON.stringify(payload),
+                mode: 'cors'
+            });
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            statusDiv.style.backgroundColor = '#dcfce7';
+            statusDiv.textContent = 'Sucesso! Solicitação enviada.';
+            form.reset();
+            renderPersons('vendorsContainer', 1);
+            renderPersons('buyersContainer', 1);
+            document.getElementById('vendCount').value = 1;
+            document.getElementById('compCount').value = 1;
+            updateModalidadeUI();
+
+        } catch (error) {
+            console.error('Erro ao enviar formulário:', error);
+            statusDiv.style.backgroundColor = '#fee2e2';
+            statusDiv.textContent = 'Erro ao enviar os dados. Verifique o console para mais detalhes.';
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = 'Enviar Formulário';
+        }
+    });
+
+    // Inicialização da página
+    renderPersons('vendorsContainer', 1);
+    renderPersons('buyersContainer', 1);
+    updateModalidadeUI();
+  </script>
+</body>
+</html>
